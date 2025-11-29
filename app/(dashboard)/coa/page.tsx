@@ -1,7 +1,6 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import { AppLayout } from "@/components/layout/app-layout"
 import { AccountTree } from "@/components/coa/account-tree"
 import { AccountForm } from "@/components/coa/account-form"
 import { Button } from "@/components/ui/button"
@@ -104,7 +103,7 @@ export default function COAPage() {
     }
 
     return (
-        <AppLayout>
+        <>
             <div className="flex items-center justify-between space-y-2">
                 <h2 className="text-3xl font-bold tracking-tight">Chart of Accounts</h2>
                 <div className="flex items-center space-x-2">
@@ -187,6 +186,6 @@ export default function COAPage() {
                     </CardContent>
                 </Card>
             </div>
-        </AppLayout>
+        </>
     )
 }

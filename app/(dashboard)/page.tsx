@@ -1,4 +1,3 @@
-import { AppLayout } from "@/components/layout/app-layout"
 import { Button } from "@/components/ui/button"
 import { OverviewCards } from "@/components/dashboard/overview-cards"
 import { RevenueChart } from "@/components/dashboard/revenue-chart"
@@ -6,7 +5,7 @@ import { RecentTransactions } from "@/components/dashboard/recent-transactions"
 
 export default function Home() {
   return (
-    <AppLayout>
+    <>
       <div className="flex items-center justify-between space-y-2">
         <h2 className="text-3xl font-bold tracking-tight">Dashboard</h2>
         <div className="flex items-center space-x-2">
@@ -22,6 +21,6 @@ export default function Home() {
           <RecentTransactions />
         </div>
       </div>
-    </AppLayout>
+    </>
   )
 }
