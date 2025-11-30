@@ -44,6 +44,7 @@ const sidebarItems = [
             { title: "Product List", href: "/products" },
             { title: "Categories", href: "/products/categories" },
             { title: "Variants", href: "/products/variants" },
+            { title: "Warehouses", href: "/products/warehouses" },
         ]
     },
     {

@@ -23,13 +23,12 @@ const productSchema = z.object({
     variants: z.array(z.any()).optional(),
 });
 
-interface ProductFormProps {
-    initialData?: any;
+interface ProductAddFormProps {
     onSuccess: () => void;
     onCancel: () => void;
 }
 
-export function ProductForm({ initialData, onSuccess, onCancel }: ProductFormProps) {
+export function ProductAddForm({ onSuccess, onCancel }: ProductAddFormProps) {
     const [categories, setCategories] = useState<any[]>([]);
     const [warehouses, setWarehouses] = useState<any[]>([]);
     const [variantTypes, setVariantTypes] = useState<any[]>([]);
@@ -52,37 +51,24 @@ export function ProductForm({ initialData, onSuccess, onCancel }: ProductFormPro
 
     useEffect(() => {
         const fetchData = async () => {
-            // Fetch Categories & Warehouses (Mocked/Seeded)
+            // Fetch Categories
             const catRes = await fetch('/api/categories');
             if (catRes.ok) setCategories(await catRes.json());
 
-            // Mock Warehouses for now as I didn't create API for them yet (Plan didn't specify Warehouse CRUD, just model)
-            setWarehouses([
-                { _id: '656565656565656565656571', name: 'Main Warehouse' },
-                { _id: '656565656565656565656572', name: 'Store Room' },
-            ]);
+            // Fetch Warehouses
+            const whRes = await fetch('/api/warehouses');
+            if (whRes.ok) setWarehouses(await whRes.json());
 
             // Fetch Variant Types
             const typeRes = await fetch('/api/variants/types');
             if (typeRes.ok) setVariantTypes(await typeRes.json());
 
-            // Fetch All Variant Values (Optimized: fetch all and filter locally or fetch on demand)
+            // Fetch All Variant Values
             const valRes = await fetch('/api/variants/values');
             if (valRes.ok) setVariantValues(await valRes.json());
         };
         fetchData();
-
-        if (initialData) {
-            form.reset({
-                ...initialData,
-                category: initialData.category?._id || initialData.category,
-                defaultWarehouse: initialData.defaultWarehouse?._id || initialData.defaultWarehouse,
-            });
-            if (initialData.variants) {
-                setSelectedVariants(initialData.variants);
-            }
-        }
-    }, [initialData, form]);
+    }, []);
 
     const handleAddVariant = () => {
         setSelectedVariants([...selectedVariants, { sku: '', attributes: [], price: 0, stock: 0 }]);
@@ -100,7 +86,6 @@ export function ProductForm({ initialData, onSuccess, onCancel }: ProductFormPro
 
         // Auto-generate SKU if attributes change
         if (field === 'attributes') {
-            // Logic to generate SKU: PRODUCTNAME-ATTR1-ATTR2
             const productName = form.getValues('name').toUpperCase().replace(/\s+/g, '-');
             const attrString = value.map((attr: any) => {
                 const val = variantValues.find(v => v._id === attr.value);
@@ -131,11 +116,8 @@ export function ProductForm({ initialData, onSuccess, onCancel }: ProductFormPro
     const onSubmit = async (values: z.infer<typeof productSchema>) => {
         try {
             const payload = { ...values, variants: selectedVariants };
-            const url = initialData ? `/api/products/${initialData._id}` : '/api/products';
-            const method = initialData ? 'PUT' : 'POST';
-
-            const res = await fetch(url, {
-                method,
+            const res = await fetch('/api/products', {
+                method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload),
             });
@@ -152,7 +134,7 @@ export function ProductForm({ initialData, onSuccess, onCancel }: ProductFormPro
     return (
         <Card className="w-full max-w-4xl mx-auto">
             <CardHeader>
-                <CardTitle>{initialData ? 'Edit Product' : 'Add Product'}</CardTitle>
+                <CardTitle>Add Product</CardTitle>
             </CardHeader>
             <CardContent>
                 <Form {...form}>
@@ -178,7 +160,7 @@ export function ProductForm({ initialData, onSuccess, onCancel }: ProductFormPro
                                 render={({ field }) => (
                                     <FormItem>
                                         <FormLabel>Category</FormLabel>
-                                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                        <Select onValueChange={field.onChange} value={field.value}>
                                             <FormControl>
                                                 <SelectTrigger>
                                                     <SelectValue placeholder="Select category" />
@@ -201,7 +183,7 @@ export function ProductForm({ initialData, onSuccess, onCancel }: ProductFormPro
                                 render={({ field }) => (
                                     <FormItem>
                                         <FormLabel>UOM</FormLabel>
-                                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                        <Select onValueChange={field.onChange} value={field.value}>
                                             <FormControl>
                                                 <SelectTrigger>
                                                     <SelectValue placeholder="Select UOM" />
@@ -225,7 +207,7 @@ export function ProductForm({ initialData, onSuccess, onCancel }: ProductFormPro
                                 render={({ field }) => (
                                     <FormItem>
                                         <FormLabel>Default Warehouse</FormLabel>
-                                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                        <Select onValueChange={field.onChange} value={field.value}>
                                             <FormControl>
                                                 <SelectTrigger>
                                                     <SelectValue placeholder="Select warehouse" />

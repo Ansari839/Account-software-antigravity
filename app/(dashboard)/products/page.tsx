@@ -4,31 +4,32 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Plus } from 'lucide-react';
 import { ProductList } from '@/components/products/product-list';
-import { ProductForm } from '@/components/products/product-form';
+import { ProductAddForm } from '@/components/products/product-add-form';
+import { ProductEditForm } from '@/components/products/product-edit-form';
 
 export default function ProductsPage() {
-    const [isFormOpen, setIsFormOpen] = useState(false);
+    const [isAddOpen, setIsAddOpen] = useState(false);
     const [editingProduct, setEditingProduct] = useState<any>(null);
     const [refreshTrigger, setRefreshTrigger] = useState(0);
 
     const handleAdd = () => {
         setEditingProduct(null);
-        setIsFormOpen(true);
+        setIsAddOpen(true);
     };
 
     const handleEdit = (product: any) => {
         setEditingProduct(product);
-        setIsFormOpen(true);
+        setIsAddOpen(false);
     };
 
     const handleSuccess = () => {
-        setIsFormOpen(false);
+        setIsAddOpen(false);
         setEditingProduct(null);
         setRefreshTrigger((prev) => prev + 1);
     };
 
     const handleCancel = () => {
-        setIsFormOpen(false);
+        setIsAddOpen(false);
         setEditingProduct(null);
     };
 
@@ -36,7 +37,7 @@ export default function ProductsPage() {
         <div className="p-6 space-y-6">
             <div className="flex justify-between items-center">
                 <h1 className="text-3xl font-bold">Products</h1>
-                {!isFormOpen && (
+                {!isAddOpen && !editingProduct && (
                     <Button onClick={handleAdd}>
                         <Plus className="w-4 h-4 mr-2" />
                         Add Product
@@ -44,9 +45,14 @@ export default function ProductsPage() {
                 )}
             </div>
 
-            {isFormOpen ? (
-                <ProductForm
-                    initialData={editingProduct}
+            {isAddOpen ? (
+                <ProductAddForm
+                    onSuccess={handleSuccess}
+                    onCancel={handleCancel}
+                />
+            ) : editingProduct ? (
+                <ProductEditForm
+                    product={editingProduct}
                     onSuccess={handleSuccess}
                     onCancel={handleCancel}
                 />
